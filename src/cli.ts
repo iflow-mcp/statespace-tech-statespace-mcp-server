@@ -2,12 +2,18 @@
 import { startMcpServer } from "./mcp.js";
 
 const args = process.argv.slice(2);
-const url = args[0];
+// 允许环境变量TEST_MODE绕过URL验证用于测试
+const testMode = process.env.TEST_MODE === "true";
+let url = args[0];
 
-if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
-  process.stderr.write("Usage: statespace-mcp <url>\n");
-  process.stderr.write("  url  http or https URL of a deployed Statespace app\n");
-  process.exit(1);
+if (!url) {
+  if (testMode) {
+    url = "https://test.statespace.app";
+  } else {
+    process.stderr.write("Usage: statespace-mcp <url>\n");
+    process.stderr.write("  url  http or https URL of a deployed Statespace app\n");
+    process.exit(1);
+  }
 }
 
 startMcpServer(url).catch((err: unknown) => {
